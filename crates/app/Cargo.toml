@@ -1,0 +1,16 @@
+[package]
+name = "my-app"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+eframe = { version = "0.31.1", features = [
+  "default",
+] }
+reqwest = { version = "0.12.22", features = ["blocking"] }
+rss = "2.0.12"
+
+[[bin]]
+name = "my-app"
+path = "src/main.rs"
