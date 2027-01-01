@@ -22,6 +22,7 @@
           ### Rust ###
           alejandra
           rust-analyzer
+          wgsl-analyzer
           (pkgs.fenix.stable.withComponents [
             "cargo"
             "clippy"
@@ -58,6 +59,7 @@
           inherit buildInputs nativeBuildInputs;
           LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath (with pkgs; [
             libglvnd
+            vulkan-loader
             wayland
             libxkbcommon
             libx11
@@ -66,7 +68,9 @@
             libxrandr
             libxinerama
           ]);
-          WINIT_UNIX_BACKEND = "x11";
+          # WINIT_UNIX_BACKEND = ""; # x11 | wayland
+          RUST_LOG = "warn,wgsltoy=trace";
+          RUST_BACKTRACE = "full";
         };
       });
 }

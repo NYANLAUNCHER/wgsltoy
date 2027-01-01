@@ -1,1 +1,4 @@
 maxwidth = 120
+comment_width = 80
+wrap_comments = true            # reflow long comment lines
+normalize_doc_attributes = true # convert #[doc="..."] to ///
