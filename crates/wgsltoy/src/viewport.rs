@@ -11,6 +11,12 @@ pub struct RenderViewport {
     pub angle: f32,
 }
 
+pub struct RenderResources {
+    pipeline: wgpu::RenderPipeline,
+    bind_group: wgpu::BindGroup,
+    uniform_buffer: wgpu::Buffer,
+}
+
 pub struct RenderViewportCallback {
     pub angle: f32,
 }
@@ -38,12 +44,6 @@ impl egui_wgpu::CallbackTrait for RenderViewportCallback {
         let resources: &RenderResources = resources.get().unwrap();
         resources.paint(render_pass);
     }
-}
-
-pub struct RenderResources {
-    pipeline: wgpu::RenderPipeline,
-    bind_group: wgpu::BindGroup,
-    uniform_buffer: wgpu::Buffer,
 }
 
 impl RenderResources {
@@ -156,46 +156,5 @@ impl RenderViewport {
             });
 
         Some(Self { angle: 0.0 })
-    }
-
-    /// Creates a log entry in [`RenderViewport`].
-    /// `level`: The severity of the log message.
-    /// `msg`: The (formatted) message to log.
-    #[allow(dead_code)]
-    pub fn log(&self, level: log::Level, msg: String) {
-        let header = String::from("RenderViewport: ");
-        let msg = header + &msg;
-        match level {
-            log::Level::Error => error!("{}", msg),
-            log::Level::Warn => warn!("{}", msg),
-            log::Level::Info => info!("{}", msg),
-            log::Level::Debug => debug!("{}", msg),
-            log::Level::Trace => trace!("{}", msg),
-        }
-    }
-
-    #[allow(dead_code)]
-    pub fn error(&self, msg: String) {
-        self.log(log::Level::Error, msg);
-    }
-
-    #[allow(dead_code)]
-    pub fn warn(&self, msg: String) {
-        self.log(log::Level::Warn, msg);
-    }
-
-    #[allow(dead_code)]
-    pub fn info(&self, msg: String) {
-        self.log(log::Level::Info, msg);
-    }
-
-    #[allow(dead_code)]
-    pub fn debug(&self, msg: String) {
-        self.log(log::Level::Debug, msg);
-    }
-
-    #[allow(dead_code)]
-    pub fn trace(&self, msg: String) {
-        self.log(log::Level::Trace, msg);
     }
 }

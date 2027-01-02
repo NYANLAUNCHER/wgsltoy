@@ -20,6 +20,9 @@ image = { version = "0.25.10", features = [
   "rayon",
 ] }
 dirs = "7.0.0"
+anyhow = "1.0.106"
+pollster = "1.0.3"
+tobj = { version = "4.0.5", default-features = false, features = ["async"] }
 
 [[bin]]
 name = "wgsltoy"

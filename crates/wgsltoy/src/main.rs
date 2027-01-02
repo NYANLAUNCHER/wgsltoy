@@ -1,10 +1,10 @@
 mod assets;
 mod editor;
 mod prelude;
-mod render;
+mod viewport;
 mod widgets;
 use crate::prelude::*;
-use crate::{assets::Assets, editor::WgslEditor, render::RenderViewport, widgets::RotatedLabel};
+use crate::{assets::Assets, editor::WgslEditor, viewport::RenderViewport, widgets::RotatedLabel};
 use eframe::egui::{
     self, FontFamily, FontId, Label, MenuBar, Panel, RichText, ScrollArea, TextStyle, Window,
 };
@@ -237,7 +237,7 @@ impl eframe::App for App {
                 self.viewport.angle += response.drag_motion().x * 0.01;
                 ui.painter().add(egui_wgpu::Callback::new_paint_callback(
                     rect,
-                    render::RenderViewportCallback {
+                    viewport::RenderViewportCallback {
                         angle: self.viewport.angle,
                     },
                 ))
