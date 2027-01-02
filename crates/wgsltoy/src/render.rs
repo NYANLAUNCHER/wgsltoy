@@ -67,8 +67,9 @@ impl RenderResources {
 impl RenderViewport {
     /// Setup the WGPU render context.
     pub fn new<'a>(cc: &'a eframe::CreationContext<'a>) -> Option<Self> {
-        // Get the WGPU render state from the eframe creation context. This can also be retrieved
-        // from `eframe::Frame` when you don't have a `CreationContext` available.
+        // Get the WGPU render state from the eframe creation context. This can
+        // also be retrieved from `eframe::Frame` when you don't have a
+        // `CreationContext` available.
         let wgpu_render_state = cc.wgpu_render_state.as_ref()?;
 
         let device = &wgpu_render_state.device;
@@ -125,8 +126,9 @@ impl RenderViewport {
         let uniform_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("custom3d"),
             contents: bytemuck::cast_slice(&[0.0_f32; 4]), // 16 bytes aligned!
-            // Mapping at creation (as done by the create_buffer_init utility) doesn't require us to to add the MAP_WRITE usage
-            // (this *happens* to workaround this bug )
+            // Mapping at creation (as done by the create_buffer_init utility)
+            // doesn't require us to to add the MAP_WRITE usage (this *happens*
+            // to workaround this bug )
             usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::UNIFORM,
         });
 
@@ -139,9 +141,10 @@ impl RenderViewport {
             }],
         });
 
-        // Because the graphics pipeline must have the same lifetime as the egui render pass,
-        // instead of storing the pipeline in our `Custom3D` struct, we insert it into the
-        // `paint_callback_resources` type map, which is stored alongside the render pass.
+        // Because the graphics pipeline must have the same lifetime as the egui
+        // render pass, instead of storing the pipeline in our `Custom3D`
+        // struct, we insert it into the `paint_callback_resources` type map,
+        // which is stored alongside the render pass.
         wgpu_render_state
             .renderer
             .write()

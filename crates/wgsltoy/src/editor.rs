@@ -5,7 +5,8 @@ use std::fs::{File, OpenOptions};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
-/// A file handle consisting of a [`std::fs::File`] and an associated [`std::path::PathBuf`].
+/// A file handle consisting of a [`std::fs::File`] and an associated
+/// [`std::path::PathBuf`].
 #[derive(Debug)]
 struct NamedFile {
     path: PathBuf,
@@ -14,7 +15,8 @@ struct NamedFile {
 
 #[allow(dead_code)]
 impl NamedFile {
-    /// Returns new [`NamedFile`] from `path`, creating `path` if it doesn't exist.
+    /// Returns new [`NamedFile`] from `path`, creating `path` if it doesn't
+    /// exist.
     fn new(path: &Path) -> std::io::Result<Self> {
         // let file = File::create_new(&path).or_else(|e| {
         //     if e.kind() == std::io::ErrorKind::AlreadyExists {
@@ -54,7 +56,8 @@ impl NamedFile {
         self.path.clone()
     }
 
-    /// Wrapper around [`std::path::Path::file_name()`] to safely return file name as [`String`].
+    /// Wrapper around [`std::path::Path::file_name()`] to safely return file
+    /// name as [`String`].
     fn name(&self) -> Option<String> {
         match self.path().file_name() {
             Some(os_str) => os_str.to_str().map(String::from),
@@ -94,7 +97,8 @@ impl TextDocument {
         }
     }
 
-    /// Creates a new file in `path` if it doesn't exist, and returns the resultant [`TextDocument`].
+    /// Creates a new file in `path` if it doesn't exist, and returns the
+    /// resultant [`TextDocument`].
     fn from(path: &Path) -> std::io::Result<Self> {
         let mut file = NamedFile::new(path)?;
         // let bytes = file.read()?;
@@ -136,7 +140,8 @@ impl TextDocument {
     }
 
     /// Returns the display name of the document.
-    /// NOTICE: May contain `U+FFFD REPLACEMENT CHARACTER (�)` for characters that cannot be displayed.
+    /// NOTICE: May contain `U+FFFD REPLACEMENT CHARACTER (�)` for characters
+    /// that cannot be displayed.
     fn title(&self) -> String {
         match &self.file {
             Some(f) => match f.path().file_name().clone() {
@@ -148,7 +153,8 @@ impl TextDocument {
     }
 
     /// Saves document to the associated file if it exists.
-    /// If there is no associated file, will return [`std::io::ErrorKind::NotFound`].
+    /// If there is no associated file, will return
+    /// [`std::io::ErrorKind::NotFound`].
     fn save(&mut self) -> std::io::Result<()> {
         let Self { file, buffer } = self;
         match file {
@@ -170,7 +176,8 @@ impl TextDocument {
     }
 
     /// Modifies file handle to point to a new file path.
-    /// Notice: Does not automatically save document, must call [`Self::save()`] afterward.
+    /// Notice: Does not automatically save document, must call [`Self::save()`]
+    /// afterward.
     fn rename(&mut self, _path: &Path) -> std::io::Result<()> {
         todo!()
     }
@@ -187,7 +194,8 @@ pub struct WgslEditor {
 
 trait TextDocumentList {
     /// Safe method to add a document to the editor, returning its index.
-    /// Will return an existing index if another document points to the same file.
+    /// Will return an existing index if another document points to the same
+    /// file.
     fn push_document(&mut self, document: TextDocument) -> usize;
 }
 
@@ -195,7 +203,8 @@ impl TextDocumentList for Vec<TextDocument> {
     fn push_document(&mut self, document: TextDocument) -> usize {
         if let Some(file) = document.file.as_ref() {
             for (i, doc) in self.iter().enumerate() {
-                // Check path equality instead of file handle, as the path determines where the handle is "attached".
+                // Check path equality instead of file handle, as the path
+                // determines where the handle is "attached".
                 if doc.file.as_ref().is_some_and(|df| df.path == file.path) {
                     return i;
                 }

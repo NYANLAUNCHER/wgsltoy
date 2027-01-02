@@ -19,6 +19,7 @@ image = { version = "0.25.10", features = [
   "tiff",
   "rayon",
 ] }
+dirs = "7.0.0"
 
 [[bin]]
 name = "wgsltoy"

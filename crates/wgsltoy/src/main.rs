@@ -6,8 +6,7 @@ mod widgets;
 use crate::prelude::*;
 use crate::{assets::Assets, editor::WgslEditor, render::RenderViewport, widgets::RotatedLabel};
 use eframe::egui::{
-    self, CentralPanel, Color32, FontFamily, FontId, Label, MenuBar, Panel, RichText, ScrollArea,
-    TextStyle, Window,
+    self, FontFamily, FontId, Label, MenuBar, Panel, RichText, ScrollArea, TextStyle, Window,
 };
 use eframe::egui_wgpu;
 
@@ -32,7 +31,7 @@ impl App {
 
     /// Initialize [`App`] state.
     fn new(cc: &eframe::CreationContext) -> Self {
-        info!("Data directory: {:?}", App::get_data_dir());
+        info!("Data directory: {:?}", App::data_dir());
         let viewport = RenderViewport::new(cc).unwrap();
         Self {
             viewport,
@@ -50,34 +49,31 @@ impl App {
     }
 
     /// Save project data to disk.
-    /// `file`: The file to save to.
-    /// `overwrite`: Optional closure to run if an existing file is encountered. Meant for confirmation pop-ups.
+    /// `name`: The file name to save under [`Self::data_dir()`]. Returns error if exists.
     #[allow(unused)]
-    fn save_project(file: &Path, overwrite: impl Fn(&Path) -> bool) -> std::io::Result<()> {
+    fn save_project(name: &str) -> std::io::Result<()> {
         todo!();
     }
 
     /// Returns canonical data directory for [`Self::NAME`].
-    fn get_data_dir() -> std::io::Result<std::path::PathBuf> {
-        let path = std::env::var_os("XDG_DATA_DIR")
-            .map(PathBuf::from)
-            .filter(|p| p.is_absolute())
-            .or_else(|| {
-                std::env::var_os("HOME")
-                    .map(PathBuf::from)
-                    .map(|home| home.join(".local/share"))
-            })
+    /// Tries to create it if it doesn't exist.
+    fn data_dir() -> std::io::Result<PathBuf> {
+        let path = dirs::data_dir()
             .ok_or_else(|| {
-                std::io::Error::new(std::io::ErrorKind::NotFound, "No data directory found")
-            })?;
-        let path = path.join(Self::NAME);
+                std::io::Error::new(
+                    std::io::ErrorKind::NotFound,
+                    "Could not find standard data directory.",
+                )
+            })?
+            .join(Self::NAME);
+        std::fs::create_dir_all(&path)?;
         std::fs::canonicalize(&path)
     }
 }
 
 impl eframe::App for App {
     fn on_exit(&mut self) {
-        debug!("Exiting app.");
+        info!("Exiting app.");
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
@@ -109,15 +105,19 @@ impl eframe::App for App {
         }
         // Menu Bar:
         MenuBar::new().ui(ui, |ui| {
-            // ui.style_mut().visuals.panel_fill = style.clone().visuals.panel_fill;
-            ui.visuals_mut().panel_fill = Color32::LIGHT_RED;
             ui.horizontal(|ui| {
                 ui.menu_button("project", |ui| {
                     if ui.button("new").clicked() {
-                        self.log("`project>new` does nothing.");
+                        todo!("Create a new project `self.data_dir()`.");
                     };
                     if ui.button("open").clicked() {
-                        self.log("`project>open` does nothing.");
+                        todo!("Open a project in `self.data_dir()`.");
+                    };
+                    if ui.button("save").clicked() {
+                        todo!("Save to file in `self.data_dir()`.");
+                    };
+                    if ui.button("import").clicked() {
+                        todo!("Import model file.");
                     };
                     if ui.button("exit").clicked() {
                         ui.send_viewport_cmd(egui::ViewportCommand::Close);
@@ -229,10 +229,11 @@ impl eframe::App for App {
             });
         }
         // Renderer Viewport:
-        CentralPanel::default().show(ui, |ui| {
-            egui::Frame::canvas(ui.style()).show(ui, |ui| {
+        egui::Frame::canvas(ui.style())
+            .stroke(egui::Stroke::NONE)
+            .show(ui, |ui| {
                 let (rect, response) =
-                    ui.allocate_exact_size(egui::Vec2::splat(300.0), egui::Sense::drag());
+                    ui.allocate_exact_size(ui.available_size(), egui::Sense::drag());
                 self.viewport.angle += response.drag_motion().x * 0.01;
                 ui.painter().add(egui_wgpu::Callback::new_paint_callback(
                     rect,
@@ -240,8 +241,7 @@ impl eframe::App for App {
                         angle: self.viewport.angle,
                     },
                 ))
-            })
-        });
+            });
     }
 }
 

@@ -6,32 +6,61 @@
     fenix.url = "github:nix-community/fenix";
   };
 
-  outputs = { self, flake-utils, naersk, nixpkgs, fenix, }:
-    flake-utils.lib.eachDefaultSystem (system:
+  outputs =
+    {
+      self,
+      flake-utils,
+      naersk,
+      nixpkgs,
+      fenix,
+    }:
+    flake-utils.lib.eachDefaultSystem (
+      system:
       let
         pkgs = (import nixpkgs) {
           inherit system;
           overlays = [ fenix.overlays.default ];
         };
 
+        rustToolchain = [
+          (
+            with pkgs.fenix;
+            pkgs.fenix.combine [
+              (with complete; [
+                cargo
+                clippy
+                rust-src
+                rustc
+                rustfmt
+                llvm-tools
+              ])
+              # Add build targets
+              targets.wasm32-unknown-unknown.latest.rust-std
+              targets.x86_64-pc-windows-msvc.latest.rust-std
+            ]
+          )
+        ];
+
         naersk' = pkgs.callPackage naersk { };
 
-        nativeBuildInputs = with pkgs; [ # build-time dependencies
-          pkg-config
-          vulkan-headers
-          ### Rust ###
-          alejandra
-          rust-analyzer
-          wgsl-analyzer
-          (pkgs.fenix.stable.withComponents [
-            "cargo"
-            "clippy"
-            "rust-src"
-            "rustc"
-            "rustfmt"
-          ])
-        ];
-        buildInputs = with pkgs; [ # runtime dependencies
+        # Build-Time Dependencies:
+        nativeBuildInputs =
+          with pkgs;
+          [
+            ### Build ###
+            pkg-config
+            vulkan-headers
+            clang
+            cargo-xwin
+            ### Tools ###
+            alejandra
+            rust-analyzer
+            wgsl-analyzer
+          ]
+          ++ rustToolchain;
+
+        # Runtime Dependencies:
+        buildInputs = with pkgs; [
           ### Graphics ###
           libglvnd
           mesa
@@ -53,24 +82,29 @@
           libxinerama
           libxkbcommon
         ];
-      in {
+      in
+      {
         defaultPackage = naersk'.buildPackage { src = ./.; };
         devShell = pkgs.mkShell {
           inherit buildInputs nativeBuildInputs;
-          LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath (with pkgs; [
-            libglvnd
-            vulkan-loader
-            wayland
-            libxkbcommon
-            libx11
-            libxcursor
-            libxi
-            libxrandr
-            libxinerama
-          ]);
+          LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath (
+            with pkgs;
+            [
+              libglvnd
+              vulkan-loader
+              wayland
+              libxkbcommon
+              libx11
+              libxcursor
+              libxi
+              libxrandr
+              libxinerama
+            ]
+          );
           # WINIT_UNIX_BACKEND = ""; # x11 | wayland
           RUST_LOG = "warn,wgsltoy=trace";
           RUST_BACKTRACE = "full";
         };
-      });
+      }
+    );
 }
